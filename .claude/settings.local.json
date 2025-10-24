@@ -43,7 +43,9 @@
       "WebFetch(domain:github.com)",
       "WebSearch",
       "Bash(mkdir:*)",
-      "Bash(bash .claude/ccpm/scripts/pm/help.sh:*)"
+      "Bash(bash .claude/ccpm/scripts/pm/help.sh:*)",
+      "Bash(xcodebuild:*)",
+      "Read(//Users/hyr/Documents/Github/epic-theme-color-setting/**)"
     ]
   }
 }
