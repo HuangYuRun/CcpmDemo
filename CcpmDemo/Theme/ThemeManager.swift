@@ -50,11 +50,15 @@ class ThemeManager: ObservableObject {
 
     /// 设置主题
     /// - Parameter themeId: 主题 ID
+    /// 性能要求: 响应时间 < 300ms
     func setTheme(_ themeId: String) {
+        let startTime = Date()
+
         // 在预设主题中查找
         if let theme = state.presetThemes.first(where: { $0.id == themeId }) {
             state.currentTheme = theme
             saveCurrentThemeId(themeId)
+            logPerformance(startTime: startTime, themeId: themeId)
             return
         }
 
@@ -62,10 +66,38 @@ class ThemeManager: ObservableObject {
         if let theme = state.customThemes.first(where: { $0.id == themeId }) {
             state.currentTheme = theme
             saveCurrentThemeId(themeId)
+            logPerformance(startTime: startTime, themeId: themeId)
             return
         }
 
         print("⚠️ Theme with id '\(themeId)' not found")
+    }
+
+    /// 记录主题切换性能
+    private func logPerformance(startTime: Date, themeId: String) {
+        let elapsed = Date().timeIntervalSince(startTime)
+        let elapsedMs = elapsed * 1000
+
+        // 性能指标输出
+        print("✅ Theme switched to '\(themeId)' in \(String(format: "%.2f", elapsedMs))ms")
+
+        // 性能检查
+        if elapsedMs > 300 {
+            print("⚠️ Performance Warning: Theme switch took \(String(format: "%.2f", elapsedMs))ms (> 300ms threshold)")
+        }
+
+        #if DEBUG
+        // 调试模式下输出详细性能信息
+        if elapsedMs > 100 {
+            print("📊 Performance Info:")
+            print("   - Start time: \(startTime)")
+            print("   - End time: \(Date())")
+            print("   - Duration: \(String(format: "%.2f", elapsedMs))ms")
+            print("   - Theme ID: \(themeId)")
+            print("   - Preset themes count: \(state.presetThemes.count)")
+            print("   - Custom themes count: \(state.customThemes.count)")
+        }
+        #endif
     }
 
     /// 创建自定义主题
